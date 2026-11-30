@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Tarefas</title>
+</head>
+<body>
+
+    <h1>Minhas Tarefas</h1>
+
+    <form id="form">
+        <input
+            id="title"
+            type="text"
+            placeholder="Digite uma tarefa"
+            required
+        >
+        <button type="submit">Cadastrar</button>
+    </form>
+
+    <p id="status"></p>
+    <ul id="tasks"></ul>
+
+    <script>
+        const form = document.querySelector("#form");
+        const input = document.querySelector("#title");
+        const list = document.querySelector("#tasks");
+        const status = document.querySelector("#status");
+
+        async function carregarTarefas() {
+            try {
+                const response = await fetch("/api/tasks");
+
+                if (!response.ok) {
+                    throw new Error("Erro ao consultar tarefas");
+                }
+
+                const tarefas = await response.json();
+
+                list.innerHTML = "";
+
+                tarefas.forEach(tarefa => {
+                    const item = document.createElement("li");
+
+                    item.textContent = tarefa.title;
+
+                    list.appendChild(item);
+                });
+
+                status.textContent = "";
+
+            } catch (erro) {
+                status.textContent = erro.message;
+            }
+        }
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            try {
+                const response = await fetch("/api/tasks", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        title: input.value
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error("Não foi possível cadastrar");
+                }
+
+                form.reset();
+                await carregarTarefas();
+
+            } catch (erro) {
+                status.textContent = erro.message;
+            }
+        });
+
+        carregarTarefas();
+    </script>
+
+</body>
+</html>

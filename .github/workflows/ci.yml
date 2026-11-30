@@ -1,0 +1,41 @@
+name: Testes da Aplicação
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+jobs:
+  testes:
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+
+      - name: Construir e iniciar containers
+        run: docker compose -f docker-compose.yml up -d --build
+
+      - name: Executar testes automatizados
+        run: docker compose -f docker-compose.yml run --rm api python -m pytest -q
+
+      - name: Verificar aplicação
+        run: |
+          for tentativa in {1..20}; do
+            if curl --fail http://localhost:8080/api/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Consultar logs em caso de erro
+        if: failure()
+        run: docker compose -f docker-compose.yml logs
+
+      - name: Encerrar containers
+        if: always()
+        run: docker compose -f docker-compose.yml down -v
