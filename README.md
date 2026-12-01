@@ -206,3 +206,76 @@ docker compose down -v
 O projeto utiliza Git para rastreamento das alterações e GitHub para hospedagem do repositório.
 
 O desenvolvimento é organizado por branches de funcionalidades, com integração à branch principal por meio de Pull Requests e validação automatizada pelo GitHub Actions.
+
+Funcionalidades
+
+O sistema permite o gerenciamento de tarefas por meio das seguintes operações:
+
+Cadastro de tarefas.
+
+Consulta das tarefas cadastradas.
+
+Conclusão e reabertura de tarefas.
+
+Exclusão de tarefas.
+
+Validação de títulos e estados das tarefas.
+
+Organização das regras de negócio
+
+A classe TaskService, localizada em api/app/task_service.py, centraliza as regras de negócio relacionadas às tarefas.
+
+Seus métodos são:
+
+normalizar_titulo(): remove espaços desnecessários dos títulos.
+
+validar_titulo(): verifica o preenchimento e o limite de caracteres.
+
+validar_estado_conclusao(): valida o estado booleano da tarefa.
+
+Testes automatizados
+
+O projeto utiliza Pytest para executar testes unitários e de integração.
+
+Testes unitários: verificam isoladamente os métodos da classe TaskService, sem necessidade de conexão com o banco de dados.
+
+docker compose run --rm --no-deps --build api python -m pytest -v tests/test_task_service.py
+
+Testes de integração: verificam a comunicação entre a API e o PostgreSQL.
+
+docker compose up -d db
+docker compose run --rm --build api python -m pytest -v tests/test_main.py
+
+Execução completa:
+
+docker compose run --rm --build api python -m pytest -v
+
+Integração contínua
+
+O projeto utiliza GitHub Actions, por meio do workflow .github/workflows/main.yml, para automatizar a validação das alterações.
+
+O pipeline realiza:
+
+Obtenção do código do repositório.
+
+Validação da configuração do Docker Compose.
+
+Construção das imagens e instalação das dependências.
+
+Inicialização dos serviços.
+
+Execução dos testes automatizados.
+
+Verificação da disponibilidade da aplicação.
+
+Encerramento dos containers.
+
+O workflow é acionado por envios de alterações às branches configuradas e por Pull Requests direcionados à branch principal.
+
+Também foi realizada uma simulação de falha proposital em um teste, permitindo verificar a interrupção do pipeline diante de uma falha. Após a remoção do teste incorreto, uma nova execução foi realizada com sucesso.
+
+Evidências e repositório
+
+Repositório: https://github.com/saravictoriaa/TDE2_DEVOPS
+
+Histórico do GitHub Actions: https://github.com/saravictoriaa/TDE2_DEVOPS/actions
