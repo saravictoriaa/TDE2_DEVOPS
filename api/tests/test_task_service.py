@@ -63,5 +63,3 @@ def test_validar_estado_rejeita_valores_invalidos(estado):
     with pytest.raises(ValueError):
         TaskService.validar_estado_conclusao(estado)
 
-def test_falha_proposital_pipeline():
-    assert 1 == 2, "Falha proposital para validar o GitHub Actions."
